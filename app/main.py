@@ -28,3 +28,8 @@ app.include_router(chat_router, prefix="/videos", tags=["chat"])
 @app.get("/")
 def home():
     return {"message": "Video Q&A Assistant API is running"}
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}

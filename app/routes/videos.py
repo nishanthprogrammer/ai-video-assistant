@@ -1,4 +1,6 @@
-from fastapi import APIRouter, File, HTTPException, UploadFile
+import logging
+
+from fastapi import APIRouter, BackgroundTasks, File, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 
 from app.models.schemas import UploadResponse, VideoStatusResponse
@@ -7,23 +9,29 @@ from app.services.storage_service import read_status, video_file_path, write_sta
 from app.utils.file_handler import save_video_file
 
 router = APIRouter()
+logger = logging.getLogger(__name__)
+
+
+def _process_video_background(video_id: str) -> None:
+    try:
+        process_video(video_id)
+    except Exception:
+        logger.exception("Background processing failed for video %s", video_id)
 
 
 @router.post("/upload", response_model=UploadResponse)
-async def upload_video(file: UploadFile = File(...)):
+async def upload_video(
+    background_tasks: BackgroundTasks,
+    file: UploadFile = File(...),
+):
     if not file.content_type or not file.content_type.startswith("video/"):
         raise HTTPException(status_code=400, detail="File must be a video")
 
     video_id, _ = await save_video_file(file)
     write_status(video_id, "processing")
+    background_tasks.add_task(_process_video_background, video_id)
 
-    try:
-        process_video(video_id)
-    except Exception as exc:
-        raise HTTPException(status_code=500, detail=f"Processing failed: {exc}") from exc
-
-    status = read_status(video_id)
-    return UploadResponse(video_id=video_id, status=status["status"])
+    return UploadResponse(video_id=video_id, status="processing")
 
 
 @router.get("/{video_id}/status", response_model=VideoStatusResponse)

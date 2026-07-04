@@ -2,11 +2,30 @@ import type { ChatResponse, UploadResponse, VideoStatusResponse } from "../types
 
 const API_BASE = import.meta.env.VITE_API_URL ?? "";
 
+function apiUrl(path: string): string {
+  return `${API_BASE}${path}`;
+}
+
+function networkErrorMessage(context: string): string {
+  if (!API_BASE) {
+    return `${context}: API URL is not configured. Set VITE_API_URL on Vercel and redeploy.`;
+  }
+  return `${context}: Could not reach the backend at ${API_BASE}. Check that Render is running, CORS_ORIGINS includes your Vercel URL, and the service is not cold-starting.`;
+}
+
+async function apiFetch(input: string, init?: RequestInit): Promise<Response> {
+  try {
+    return await fetch(input, init);
+  } catch {
+    throw new Error(networkErrorMessage("Network error"));
+  }
+}
+
 export async function uploadVideo(file: File): Promise<UploadResponse> {
   const formData = new FormData();
   formData.append("file", file);
 
-  const response = await fetch(`${API_BASE}/videos/upload`, {
+  const response = await apiFetch(apiUrl("/videos/upload"), {
     method: "POST",
     body: formData,
   });
@@ -20,7 +39,7 @@ export async function uploadVideo(file: File): Promise<UploadResponse> {
 }
 
 export async function getVideoStatus(videoId: string): Promise<VideoStatusResponse> {
-  const response = await fetch(`${API_BASE}/videos/${videoId}/status`);
+  const response = await apiFetch(apiUrl(`/videos/${videoId}/status`));
   if (!response.ok) {
     throw new Error("Failed to fetch video status");
   }
@@ -35,7 +54,7 @@ export async function sendChatMessage(
   videoId: string,
   question: string,
 ): Promise<ChatResponse> {
-  const response = await fetch(`${API_BASE}/videos/${videoId}/chat`, {
+  const response = await apiFetch(apiUrl(`/videos/${videoId}/chat`), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ question }),

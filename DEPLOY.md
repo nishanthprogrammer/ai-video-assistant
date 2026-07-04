@@ -108,5 +108,6 @@ If you change `VITE_API_URL` on Vercel, click **Redeploy** on Vercel (env is bak
 |---------|-----|
 | CORS error in browser | Add exact Vercel URL to `CORS_ORIGINS` on Render |
 | API calls go to wrong host | Set `VITE_API_URL` on Vercel and redeploy |
-| 502 / timeout on upload | Use a shorter video; check Render logs |
+| `failed to fetch` on upload | Set `VITE_API_URL` on Vercel and redeploy; add exact Vercel URL to `CORS_ORIGINS` on Render; open `https://YOUR-SERVICE.onrender.com/health` in browser |
+| 502 / timeout on upload | Upload returns immediately; processing runs in background — poll status in UI. Use a shorter video if Render OOMs; check Render logs |
 | Chat LLM error | Verify `GEMINI_API_KEY` / `GROQ_API_KEY` on Render |
