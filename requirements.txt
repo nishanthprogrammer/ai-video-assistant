@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+python-multipart
+openai-whisper
+sentence-transformers
+faiss-cpu
+numpy
+python-dotenv
+google-generativeai
+groq
