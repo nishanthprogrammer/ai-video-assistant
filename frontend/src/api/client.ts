@@ -1,6 +1,6 @@
 import type { ChatResponse, UploadResponse, VideoStatusResponse } from "../types";
 
-const API_BASE = "";
+const API_BASE = import.meta.env.VITE_API_URL ?? "";
 
 export async function uploadVideo(file: File): Promise<UploadResponse> {
   const formData = new FormData();
