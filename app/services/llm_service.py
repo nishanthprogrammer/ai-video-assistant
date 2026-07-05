@@ -80,7 +80,9 @@ def generate_answer(question: str, chunks: list[dict], *, is_summary: bool = Fal
             return _generate_with_groq(prompt)
         except ModuleNotFoundError as exc:
             raise RuntimeError(
-                "Groq package is not installed. Run: pip install groq"
+                "Groq package is not installed in the Python running uvicorn. "
+                "Stop the server, activate .venv, run pip install groq, then restart "
+                "(or use .\\start-backend.ps1)."
             ) from exc
         except Exception as exc:
             errors.append(f"Groq: {exc}")
