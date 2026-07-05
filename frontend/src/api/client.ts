@@ -54,7 +54,7 @@ export async function getVideoStatus(videoId: string): Promise<VideoStatusRespon
   return response.json();
 }
 
-export function getVideoStreamUrl(videoId: string): string {
+function getVideoStreamUrl(videoId: string): string {
   return apiUrl(`/videos/${videoId}/stream`);
 }
 

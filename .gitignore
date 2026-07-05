@@ -12,3 +12,4 @@ frontend/dist/
 .DS_Store
 .cursor/
 uploads/
+app.db

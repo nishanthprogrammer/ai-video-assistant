@@ -98,8 +98,15 @@ WHISPER_MODEL=small
 
 Start the API:
 
-```bash
-uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+```powershell
+.\start-backend.ps1
+```
+
+Or manually:
+
+```powershell
+.venv\Scripts\activate
+uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
 
 ### 2. Frontend
@@ -110,7 +117,15 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:5173](http://localhost:5173).
+Open [http://localhost:5173](http://localhost:5173). Vite proxies API calls to `localhost:8000`.
+
+## Live demo (Vercel + ngrok)
+
+1. Deploy `frontend/` to Vercel with `VITE_API_URL` set to your ngrok HTTPS URL.
+2. Add your Vercel URL to `CORS_ORIGINS` in `.env`.
+3. Before each demo: run `.\start-backend.ps1` and `ngrok http 8000`.
+
+See [DEPLOY.md](DEPLOY.md) for full steps.
 
 ## API Endpoints
 
@@ -176,11 +191,6 @@ ai-course-assistant/
 - Use short lecture clips (5–15 minutes) for faster Whisper processing during demos
 - Pre-process 2–3 sample videos before interviews so you can chat immediately
 - `WHISPER_MODEL=small` is recommended for development; use `medium` for final demos if your machine handles it
-
-## Optional Deployment
-
-- **Frontend:** Deploy `frontend/` to Vercel or Netlify (free)
-- **Backend:** Whisper is heavy for free cloud tiers; for resume purposes, a GitHub repo + local demo video is sufficient
 
 ## Resume Bullet Points
 
