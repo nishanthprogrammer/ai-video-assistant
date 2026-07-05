@@ -1,6 +1,6 @@
 import type { ChatResponse, UploadResponse, VideoStatusResponse } from "../types";
 
-const API_BASE = import.meta.env.VITE_API_URL ?? "";
+const API_BASE = (import.meta.env.VITE_API_URL ?? "").replace(/\/$/, "");
 
 function apiUrl(path: string): string {
   return `${API_BASE}${path}`;
@@ -10,12 +10,20 @@ function networkErrorMessage(context: string): string {
   if (!API_BASE) {
     return `${context}: API URL is not configured. Set VITE_API_URL on Vercel and redeploy.`;
   }
-  return `${context}: Could not reach the backend at ${API_BASE}. Check that Render is running, CORS_ORIGINS includes your Vercel URL, and the service is not cold-starting.`;
+  return `${context}: Could not reach the backend at ${API_BASE}. Check that uvicorn and ngrok are running, CORS_ORIGINS includes your Vercel URL, and VITE_API_URL has no trailing slash.`;
+}
+
+function withApiHeaders(init?: RequestInit): RequestInit {
+  const headers = new Headers(init?.headers);
+  if (API_BASE.includes("ngrok")) {
+    headers.set("ngrok-skip-browser-warning", "69420");
+  }
+  return { ...init, headers };
 }
 
 async function apiFetch(input: string, init?: RequestInit): Promise<Response> {
   try {
-    return await fetch(input, init);
+    return await fetch(input, withApiHeaders(init));
   } catch {
     throw new Error(networkErrorMessage("Network error"));
   }
@@ -47,7 +55,23 @@ export async function getVideoStatus(videoId: string): Promise<VideoStatusRespon
 }
 
 export function getVideoStreamUrl(videoId: string): string {
-  return `${API_BASE}/videos/${videoId}/stream`;
+  return apiUrl(`/videos/${videoId}/stream`);
+}
+
+/** ngrok blocks <video src> without the skip header; fetch + blob URL works around that. */
+export async function resolveVideoStreamUrl(videoId: string): Promise<string> {
+  const url = getVideoStreamUrl(videoId);
+  if (!url.includes("ngrok")) {
+    return url;
+  }
+
+  const response = await apiFetch(url);
+  if (!response.ok) {
+    throw new Error("Failed to load video stream");
+  }
+
+  const blob = await response.blob();
+  return URL.createObjectURL(blob);
 }
 
 export async function sendChatMessage(

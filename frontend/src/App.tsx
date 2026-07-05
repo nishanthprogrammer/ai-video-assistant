@@ -1,8 +1,8 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import {
-  getVideoStreamUrl,
   pollUntilReady,
+  resolveVideoStreamUrl,
   sendChatMessage,
   uploadVideo,
 } from "./api/client";
@@ -25,6 +25,14 @@ function App() {
   const [statusMessage, setStatusMessage] = useState("");
   const [error, setError] = useState<string | null>(null);
 
+  useEffect(() => {
+    return () => {
+      if (streamUrl?.startsWith("blob:")) {
+        URL.revokeObjectURL(streamUrl);
+      }
+    };
+  }, [streamUrl]);
+
   const handleUpload = async (file: File) => {
     setPhase("uploading");
     setError(null);
@@ -34,7 +42,7 @@ function App() {
     try {
       const uploadResult = await uploadVideo(file);
       setVideoId(uploadResult.video_id);
-      setStreamUrl(getVideoStreamUrl(uploadResult.video_id));
+      setStreamUrl(await resolveVideoStreamUrl(uploadResult.video_id));
 
       if (uploadResult.status === "ready") {
         setPhase("ready");
