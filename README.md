@@ -192,12 +192,3 @@ ai-course-assistant/
 - Pre-process 2–3 sample videos before interviews so you can chat immediately
 - `WHISPER_MODEL=small` is recommended for development; use `medium` for final demos if your machine handles it
 
-## Resume Bullet Points
-
-- Built a **RAG pipeline** (Whisper → timestamp chunking → FAISS → Gemini) for video Q&A with **clickable timestamp citations**
-- Developed **FastAPI** backend and **React** frontend for upload, processing, and chat over lecture videos
-- Implemented **semantic retrieval** over transcript embeddings to ground LLM answers and reduce hallucination
-
-## License
-
-MIT
