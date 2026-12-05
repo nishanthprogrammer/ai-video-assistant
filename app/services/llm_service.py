@@ -1,4 +1,4 @@
-from app.config import GEMINI_API_KEY, GROQ_API_KEY
+from app.config import GEMINI_API_KEY, GEMINI_MODEL, GROQ_API_KEY, GROQ_MODEL
 from app.utils.time_utils import format_timestamp_range
 
 
@@ -40,12 +40,18 @@ Summary:"""
 
 
 def _generate_with_gemini(prompt: str) -> str:
-    import google.generativeai as genai
+    from google import genai
 
-    genai.configure(api_key=GEMINI_API_KEY)
-    model = genai.GenerativeModel("gemini-2.0-flash")
-    response = model.generate_content(prompt)
-    return response.text.strip()
+    client = genai.Client(api_key=GEMINI_API_KEY)
+    interaction = client.interactions.create(
+        model=GEMINI_MODEL,
+        input=prompt,
+    )
+    if interaction.status == "failed" or interaction.errors:
+        raise RuntimeError(f"Interaction {interaction.status}: {interaction.errors}")
+    if not interaction.output_text:
+        raise RuntimeError(f"Empty response from Gemini (status={interaction.status})")
+    return interaction.output_text.strip()
 
 
 def _generate_with_groq(prompt: str) -> str:
@@ -53,11 +59,11 @@ def _generate_with_groq(prompt: str) -> str:
 
     client = Groq(api_key=GROQ_API_KEY)
     response = client.chat.completions.create(
-        model="llama-3.3-70b-versatile",
+        model=GROQ_MODEL,
         messages=[{"role": "user", "content": prompt}],
         temperature=0.2,
     )
-    return response.choices[0].message.content.strip()
+    return (response.choices[0].message.content or "").strip()
 
 
 def generate_answer(question: str, chunks: list[dict], *, is_summary: bool = False) -> str:
